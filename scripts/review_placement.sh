@@ -3,8 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p review tmp/render tmp/cache
 export XDG_CACHE_HOME="$PWD/tmp/cache"
-kicad_python="${KICAD_PYTHON:-/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3.9}"
-"$kicad_python" scripts/verify_board.py
+"${KICAD_PYTHON:-kicad-python}" scripts/verify_board.py
 kicad-cli pcb drc --schematic-parity --severity-all --exit-code-violations --format json \
   -o review/board-drc.json hardware/top-board/NumitronTop.kicad_pcb
 for side in F B; do

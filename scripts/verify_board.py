@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env kicad-python
 """Read-only audit of the saved native PCB; writes only reports and a view copy."""
 import collections,hashlib,json,math,xml.etree.ElementTree as ET
 import pcbnew as p

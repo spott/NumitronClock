@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env kicad-python
 """Place readable board legends without crowding small component lands.
 
 Small references are shown on the assembly/Fab layers. Source of truth remains

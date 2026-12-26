@@ -1,4 +1,5 @@
-"""Shared helpers for scripts run with the installed KiCad pcbnew Python."""
+"""Shared helpers for scripts run with kicad-python in the hardware shell."""
+import os
 from pathlib import Path
 import pcbnew as pcb
 
@@ -27,9 +28,10 @@ def save(board, filename=BOARD):
 
 
 def stock_library():
-    import os
-    return Path(os.environ.get("KICAD_FOOTPRINT_DIR",
-                "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"))
+    directory = os.getenv("KICAD_FOOTPRINT_DIR") or os.getenv("KICAD10_FOOTPRINT_DIR")
+    if not directory:
+        raise RuntimeError("Run inside nix develop or set KICAD_FOOTPRINT_DIR")
+    return Path(directory)
 
 
 def load_footprint(fpid):

@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env kicad-python
 """Initial ground stitching; native CAD remains authoritative after edits.
 
 Places vias only where native pad/track shapes clear both layers. Refill zones

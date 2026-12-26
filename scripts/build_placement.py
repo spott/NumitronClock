@@ -1,10 +1,10 @@
-#!/usr/bin/env python3
+#!/usr/bin/env kicad-python
 """Capture full top-board placement from placement.json and the saved netlist.
 
 Requires --write. Refuses to discard existing routing unless --discard-routing
 is explicitly supplied. Native KiCad files remain the editable source of truth;
 reconcile subsequent CAD edits into placement.json before regenerating.
-Run using the Python bundled with the installed KiCad application.
+Run with kicad-python in the hardware shell.
 """
 import argparse
 import json

@@ -39,6 +39,8 @@ Run `nix develop --command bash scripts/review.sh` for schematic/ERC/netlist che
 
 Native KiCad files remain authoritative. `placement.json` records the starting placements. `build_placement.py --write` refuses to discard tracks unless explicitly told to do so; even with that safeguard, reconcile CAD edits before regeneration. `route_board.py` records the initial power trunks and provides local SPECCTRA import/export and copper-fill helpers. Subsequent cleanup is preserved in the native PCB. Do not regenerate the board to review it.
 
-The local Freerouting tool is pinned through the Nix flake and operates on local files. The supporting SVG/PDF/Python tools are also pinned; the installed KiCad 10.0.5 application supplies the CAD engine. No global packages or remote routing service are required.
+The [hardware shell](../README.md#hardware-tooling) pins KiCad 10.0.6, the matching `pcbnew` bindings, stock footprints, local Freerouting and the rendering tools. Use `kicad-python` inside `nix develop` for board scripts. No global packages or remote routing service are required.
+
+The shell preserves the board's original `.step` model paths on both platforms. KiCad 10.0.6 omits the `SOT-89-5.step` file referenced by the custom U1 regulator footprint. Allow for U1 separately when checking enclosure clearance in 3D.
 
 The [provisional socket assumptions](socket.md) remain authorized for layout. Verify the socket fit, tube pin-1 decimal mapping and [bring-up hold points](bring-up.md) before ordering or powering the assembly. **WWVB versus GPS is bottom-board work.**

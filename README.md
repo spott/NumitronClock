@@ -2,7 +2,7 @@
 
 Top-board schematic and PCB layout for the four-tube clock described in the Obsidian note `electronics/Numitron Clock/Numitron Clock.md`, read on 2026-09-18. The detailed top-board decisions in that note supersede its older, general power and interconnect descriptions.
 
-Open **[NumitronTop.kicad_pro](hardware/top-board/NumitronTop.kicad_pro)** in KiCad. The design was captured and checked with **KiCad 10.0.5**. All schematic symbols are included in the project-local library and embedded in the sheets.
+Open **[NumitronTop.kicad_pro](hardware/top-board/NumitronTop.kicad_pro)** in KiCad. The design was captured with KiCad 10.0.5. The [hardware shell](#hardware-tooling) pins **KiCad 10.0.6** for editing and review. All schematic symbols are included in the project-local library and embedded in the sheets.
 
 ## Review this revision
 
@@ -43,14 +43,25 @@ reception has not been validated; this does not decide WWVB versus GPS.
 
 ### Hardware tooling
 
-Use the pinned Nix flake; no global package installation is required. KiCad is supplied by the existing local application installation on macOS. The flake pins the supporting Python, Poppler, SVG-rendering and local Freerouting tools, not that external KiCad application.
+With Nix flakes enabled, use the same commands on NixOS or other Linux systems (x86-64 and ARM64) and Apple Silicon macOS. No separate KiCad or Python installation is required.
 
 ```sh
+nix flake check
 nix develop
-bash scripts/review.sh
+kicad-cli version
+kicad-python -c 'import pcbnew; print(pcbnew.GetBuildVersion())'
 ```
 
-The review command runs KiCad ERC, audits the saved schematic's netlist and provisional socket footprint, exports schematic and footprint SVGs, and renders inspection PNGs under ignored `tmp/render/`. It does not regenerate or overwrite the schematic or footprint. Source PDFs and the socket drawing are archived in Git with their provenance and hashes.
+`nix flake check` loads a stock footprint, checks its STEP model path and runs both reviews on a disposable copy. The hardware shell initializes its own KiCad profile and library tables under ignored `tmp/kicad-10.0.6/`. To refresh the files in this checkout, run the following in the hardware shell.
+
+```sh
+bash scripts/review.sh
+bash scripts/review_placement.sh
+```
+
+Use `kicad` for the editor, `kicad-python` for scripts that import `pcbnew`, and `python3` for the netlist, PDF and rendering tools. On Linux the [locked Nixpkgs revision](flake.lock) supplies KiCad and its matching Python module. On macOS Nix verifies the SHA-256 of the [official release](https://github.com/KiCad/kicad-source-mirror/releases/tag/10.0.6) and uses the Python framework inside the application. Keep the [version](nix/hardware.nix) and [DMG hash](nix/kicad-darwin.nix) in sync when upgrading Nixpkgs.
+
+`review.sh` runs KiCad ERC, audits the saved schematic's netlist and provisional socket footprint, exports schematic and footprint SVGs, and renders inspection PNGs under ignored `tmp/render/`. It does not regenerate or overwrite the schematic or footprint. Source PDFs and the socket drawing are archived in Git with their provenance and hashes.
 
 `scripts/build_schematic.py --write` records the initial schematic capture and is deliberately opt-in: it **overwrites the native KiCad files**. After editing in KiCad, preserve those edits; reconcile the generator before using it again.
 
@@ -58,6 +69,6 @@ The review command runs KiCad ERC, audits the saved schematic's netlist and prov
 
 `nix develop --command bash scripts/review_placement.sh` checks the saved PCB against the netlist, runs DRC with schematic parity and generates the top/bottom review drawings. It does not regenerate placement or routing. [board-drc.json](review/board-drc.json) and [placement-checks.txt](review/placement-checks.txt) retain the results.
 
-`build_placement.py --write` is a one-time placement capture using KiCad's bundled Python; it refuses to discard routing without an explicit override. `placement.json` is the initial coordinate record, while the saved native board is authoritative. The power routing, local-router exchange and ground-fill helpers likewise require care around later CAD edits; do not run capture scripts just to review the design.
+`build_placement.py --write` is a one-time placement capture using `kicad-python`. It refuses to discard routing without an explicit override. `placement.json` is the initial coordinate record, while the saved native board is authoritative. The power routing, local-router exchange and ground-fill helpers likewise require care around later CAD edits. Do not run capture scripts just to review the design.
 
 The repository covers the future whole clock. Its hardware design currently contains only the top board; the Pico 2 firmware is a separate time-receiver experiment. The bottom board will supply protected 5 V, regulated 3.3 V, the control interface and I2C pull-ups. Its schematic and layout remain future work.

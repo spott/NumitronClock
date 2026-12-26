@@ -1,5 +1,5 @@
-#!/usr/bin/env python3
-"""Routing helpers, using KiCad's bundled Python; native board is authoritative.
+#!/usr/bin/env kicad-python
+"""Routing helpers for kicad-python. The native board is authoritative.
 
 prepare adds the documented power trunks to an unrouted placement and exports
 SPECCTRA for the local Nix-provided router. import reads a local SES file.
